@@ -82,6 +82,49 @@ If you want to allow unauthenticated access (guest), you can use a guard that al
 router.mcp().use([middleware.mcp(), middleware.auth({ guards: ['api'] })])
 ```
 
+## OAuth with Sesame
+
+Use [`@adonisjs/sesame`](https://github.com/adonisjs/sesame) to let MCP clients discover your OAuth server, sign in through the browser, and send an access token with requests to `/mcp`. The [Sesame demo](https://github.com/batosai/adonis-mcp-sesame) includes the OAuth configuration, login and consent screens, and database migrations.
+
+In `config/sesame.ts`, set the issuer to your application's public URL and declare the `mcp:tools` scope. The demo uses a Lucid store and enables dynamic client registration for clients that register themselves.
+
+Add a dedicated guard to the `guards` object in `config/auth.ts`. The guard requires the token audience to match the MCP resource. The demo uses the `web` session guard for browser login and consent.
+
+```typescript
+import { oauthGuard } from '@adonisjs/sesame/guard'
+import { oauthUserProvider } from '@adonisjs/sesame/guard/lucid'
+
+// Inside the guards object
+mcp: oauthGuard({
+  provider: oauthUserProvider({ model: () => import('#models/user') }),
+  resource: '/mcp',
+  requireAudience: true,
+}),
+```
+
+In `start/kernel.ts`, add `scopes: () => import('@adonisjs/sesame/scope_middleware')` to the named middleware. Then register the OAuth endpoints and discovery metadata in `start/routes.ts`. Authenticate the MCP request and check its scope before running the MCP middleware.
+
+```typescript
+import { middleware } from '#start/kernel'
+import router from '@adonisjs/core/services/router'
+import sesame from '@adonisjs/sesame/services/main'
+
+router.group(() => {
+  sesame.registerRoutes()
+}).prefix('/oauth')
+
+sesame.registerDiscoveryRoutes()
+sesame.registerProtectedResource({ resource: '/mcp', scopes: ['mcp:tools'] })
+
+router.mcp().use([
+  middleware.auth({ guards: ['mcp'] }),
+  middleware.scopes({ guard: 'mcp', scopes: ['mcp:tools'] }),
+  middleware.mcp(),
+])
+```
+
+If you change the MCP path, use the same path for the route, the guard, and the protected-resource metadata. If you use Shield, exempt the MCP endpoint and any enabled server-to-server OAuth endpoints from CSRF checks. Keep CSRF protection on browser form submissions, including login and consent. See the [demo's Shield configuration](https://github.com/batosai/adonis-mcp-sesame/blob/HEAD/config/shield.ts) for the route list.
+
 ## Using Auth in Handlers
 
 Once configured, the `auth` object is available in your Tools, Resources, and Prompts:

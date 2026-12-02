@@ -36,6 +36,22 @@ router.mcp().use([middleware.mcp(), middleware.auth()])
 router.mcp().use([middleware.mcp(), middleware.auth({ guards: ['api'] })])
 ```
 
+## OAuth with Sesame
+
+For OAuth over HTTP, see the [Sesame demo](https://github.com/batosai/adonis-mcp-sesame). Configure a dedicated `oauthGuard` with `resource: '/mcp'` and `requireAudience: true`. Declare the scope in Sesame, register its OAuth and discovery routes, and call `sesame.registerProtectedResource({ resource: '/mcp', scopes: ['mcp:tools'] })`. Keep the resource path consistent with the MCP endpoint.
+
+Register `@adonisjs/sesame/scope_middleware` as the named `scopes` middleware, then apply the OAuth guard and scope check before the MCP middleware.
+
+```typescript
+router.mcp().use([
+  middleware.auth({ guards: ['mcp'] }),
+  middleware.scopes({ guard: 'mcp', scopes: ['mcp:tools'] }),
+  middleware.mcp(),
+])
+```
+
+With Shield, exempt the MCP endpoint and enabled server-to-server OAuth endpoints from CSRF checks and keep browser forms protected.
+
 ## Usage in handlers (identical for tools, resources, prompts)
 
 ```typescript
