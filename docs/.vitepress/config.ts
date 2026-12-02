@@ -1,8 +1,9 @@
-import { defineConfig } from 'vitepress'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, loadEnv, type DefaultTheme, type UserConfigFn } from 'vitepress'
 import { buildAgentMarkdown } from './agent_markdown.js'
 
 // https://vitepress.dev/reference/site-config
-export default defineConfig({
+const config = defineConfig({
   title: "Adonis MCP",
   description: "Model Context Protocol for AdonisJS",
   head: [
@@ -102,3 +103,30 @@ export default defineConfig({
     ]
   }
 })
+
+const configure: UserConfigFn<DefaultTheme.Config> = ({ mode }) => {
+  const envDir = fileURLToPath(new URL('../', import.meta.url))
+  const { VITE_RUSTRAK_PROJECT, VITE_RUSTRAK_KEY } = loadEnv(mode, envDir)
+
+  if (!VITE_RUSTRAK_PROJECT || !VITE_RUSTRAK_KEY) {
+    return config
+  }
+
+  return {
+    ...config,
+    head: [
+      ...(config.head ?? []),
+      [
+        'script',
+        {
+          defer: '',
+          src: 'https://rustrak.jrmc.app/public/web-traffic/script.js',
+          'data-project': VITE_RUSTRAK_PROJECT,
+          'data-key': VITE_RUSTRAK_KEY,
+        },
+      ],
+    ],
+  }
+}
+
+export default configure

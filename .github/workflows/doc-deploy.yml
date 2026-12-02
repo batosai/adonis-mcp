@@ -38,6 +38,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build with VitePress
+        env:
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_RUSTRAK_PROJECT: ${{ vars.VITE_RUSTRAK_PROJECT }}
+          VITE_RUSTRAK_KEY: ${{ secrets.VITE_RUSTRAK_KEY }}
         run: npm run docs:build
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
