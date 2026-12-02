@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.2
+
+> Released at *2026-12-02*
+
+### Fixed
+
+- Return prompt arguments in `prompts/list` as required by MCP. Clients that read the previous `inputSchema` field should use `arguments` instead. Thanks to [Emir Müminoğlu](https://github.com/emirmuminoglu) for the fix in [#6](https://github.com/batosai/adonis-mcp/pull/6).
+
+### Documentation
+
+- Document OAuth authentication with Sesame and link to the [example application](https://github.com/batosai/adonis-mcp-sesame) from the Demos page. Update the agent skill's authentication reference.
+
 ## 2.0.1
 
 > Released at *2026-11-11*
