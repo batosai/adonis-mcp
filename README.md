@@ -1,9 +1,25 @@
-# @jrmc/adonis-mcp
+<p align="center">
+  <a href="https://adonis-mcp.jrmc.dev/">
+    <img src="./jrmc.svg" alt="JRMC logo" width="96" height="96">
+  </a>
+</p>
 
-[![npm version](https://badge.fury.io/js/%40jrmc%2Fadonis-mcp.svg)](https://badge.fury.io/js/%40jrmc%2Fadonis-mcp)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<h1 align="center">Adonis MCP</h1>
 
-Adonis MCP provides a simple and elegant way for AI clients to interact with your AdonisJS application through the [Model Context Protocol](https://modelcontextprotocol.io/). It offers an expressive, fluent interface for defining **tools**, **resources**, and **prompts** that enable AI-powered interactions with your application.
+<p align="center">
+  Expose tools, resources, and prompts to AI clients from your AdonisJS application using the <a href="https://modelcontextprotocol.io/">Model Context Protocol</a>.
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@jrmc/adonis-mcp"><img src="https://img.shields.io/npm/v/@jrmc/adonis-mcp" alt="npm version"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/npm/l/@jrmc/adonis-mcp" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="https://adonis-mcp.jrmc.dev/">Documentation</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#agent-skills">Agent Skills</a>
+</p>
 
 > Compatible with **AdonisJS 6** and **AdonisJS 7**.
 
@@ -20,10 +36,6 @@ Adonis MCP provides a simple and elegant way for AI clients to interact with you
 - **Testing support** — Fake transport for easy unit testing of tools, resources, and prompts
 
 Coming soon: SSE transport, Output tool.
-
-## Links
-
-[View documentation](https://adonis-mcp.jrmc.dev/)
 
 ## Agent Skills
 
