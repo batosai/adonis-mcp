@@ -223,6 +223,8 @@ async handle({ bouncer, response }: ResourceContext) {
 
 ## Resource Responses
 
+See [Responses](/responses) for all methods available in each handler.
+
 Resources can return the following content types:
 
 ### Text Content
@@ -235,6 +237,40 @@ async handle({ response }: ResourceContext) {
   return response.text(content)
 }
 ```
+
+### Serving Markdown in production
+
+A resource URI identifies a handler. For example, calling `response.embeddedResource('docs://getting-started')` from a tool runs the following handler on the same server. It reads a fixed file relative to the application root.
+
+```ts
+// app/mcp/resources/getting_started_resource.ts
+import { readFile } from 'node:fs/promises'
+import app from '@adonisjs/core/services/app'
+import { Resource } from '@jrmc/adonis-mcp'
+import type { ResourceContext } from '@jrmc/adonis-mcp/types/context'
+
+export default class GettingStartedResource extends Resource {
+  name = 'Getting started'
+  uri = 'docs://getting-started'
+  mimeType = 'text/markdown'
+
+  async handle({ response }: ResourceContext) {
+    const markdown = await readFile(app.makePath('resources/mcp/getting-started.md'), 'utf8')
+    return response.text(markdown)
+  }
+}
+```
+
+Create `resources/mcp/getting-started.md`. Add this entry to the existing `metaFiles` array in `adonisrc.ts` so the production build includes the Markdown files:
+
+```ts
+metaFiles: [
+  // Keep the other entries in your application.
+  { pattern: 'resources/mcp/**/*.md', reloadServer: false },
+],
+```
+
+Run `node ace build` and check for `build/resources/mcp/getting-started.md`. If you keep Markdown inside your MCP directory instead, update both the glob and the path passed to `app.makePath()`.
 
 ### Binary Content (Blob)
 
@@ -274,7 +310,7 @@ async handle({ args, response }: ResourceContext<Args>) {
 
 ### Response Metadata
 
-Add metadata to responses using `withMeta()`:
+Use `withMeta()` for [content metadata](/responses#content-metadata). To include metadata in resource or template listings, set [`meta` on the resource class](/responses#listing-metadata).
 
 ```typescript
 async handle({ response }: ResourceContext) {

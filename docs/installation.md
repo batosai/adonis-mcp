@@ -42,6 +42,13 @@ export default defineConfig({
 - **name**: The name of your MCP server (used for identification)
 - **version**: The version of your MCP server
 - **completions**: Enable argument completions for prompts and resources (default: `false`)
+- **instructions**: Guidance sent to clients during `server/discover` or legacy `initialize`. Use it to describe when to use this server.
+- **defaultPaginationLength**: Number of entries per [list page](/protocol#pagination) (default: `15`).
+- **maxPaginationLength**: Upper limit on the page size (default: `50`). With both defaults, each page contains up to 15 entries.
+- **cache**: Configure [cache hints](/protocol#cache-hints) for discovery, tools, resources, resource templates and prompts.
+- **servers** and **default**: Define [named servers](#multiple-mcp-servers) and select the fallback server. Each named server has its own options. Top-level server options apply to the legacy server only.
+
+Set the HTTP endpoint with [`router.mcp('/custom-mcp-path')`](#registering-the-mcp-route). The provider currently ignores the `path` field accepted by the configuration type.
 
 Example with completions enabled:
 
@@ -51,7 +58,10 @@ import { defineConfig } from '@jrmc/adonis-mcp'
 export default defineConfig({
   name: 'adonis-mcp-server',
   version: '1.0.0',
-  completions: true, // Enable completions
+  instructions: 'Search the catalog by SKU before requesting product details.',
+  defaultPaginationLength: 20,
+  maxPaginationLength: 40,
+  completions: true,
 })
 ```
 
@@ -64,6 +74,41 @@ directories: {
   mcp: 'app/custom/mcp', // Optional: custom path for MCP files (defaults to 'app/mcp')
 }
 ```
+
+## Multiple MCP servers
+
+Define named servers in `config/mcp.ts`. Each directory is relative to the application root and can contain `tools/`, `resources/`, and `prompts/`. Share a directory by listing it on multiple servers.
+
+```ts
+import { defineConfig } from '@jrmc/adonis-mcp'
+
+export default defineConfig({
+  default: 'docs',
+  servers: {
+    docs: { name: 'Documentation', directories: ['app/mcp/docs'] },
+    shopping: { name: 'Shopping', directories: ['app/mcp/catalog', 'app/mcp/shopping'] },
+    purchasing: { name: 'Purchasing', directories: ['app/mcp/catalog', 'app/mcp/purchasing'] },
+  },
+})
+```
+
+Select the server on each HTTP route in `start/routes.ts`. Here, `/mcp` serves public documentation. The application supplies the `agentRole` middleware to restrict access to each private endpoint.
+
+```ts
+router.mcp()
+router.mcp('/mcp/shopping', { server: 'shopping' })
+  .use(middleware.auth())
+  .use(middleware.agentRole({ role: 'shopping' }))
+router.mcp('/mcp/purchasing', { server: 'purchasing' })
+  .use(middleware.auth())
+  .use(middleware.agentRole({ role: 'purchasing' }))
+```
+
+Apply your Shield CSRF exclusions to every MCP endpoint. Each server lists and executes only its own tools, resources and prompts. For example, a tool in `app/mcp/purchasing/tools/` is unavailable through the shopping endpoint, even by direct call. Duplicate tool names, prompt names or resource URIs within a named server fail at startup.
+
+For stdio, run `node ace mcp:start --server=shopping`. HTTP middleware applies only to HTTP routes.
+
+When you omit the server on a route or command, the package uses `default`. An unknown server name fails at startup. Without `default`, the package uses the top-level options and scans the directory set by `directories.mcp` in `adonisrc.ts`, falling back to `app/mcp` only when that setting is omitted. It scans the `tools/`, `resources/` and `prompts/` subdirectories recursively. Set `default` to a public server when exposing an unnamed public route.
 
 ## Registering the MCP Route
 

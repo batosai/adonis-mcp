@@ -20,7 +20,7 @@ export type McpCacheConfig = {
   prompts?: CacheHintConfig
 }
 
-export type McpConfig = {
+export type McpServerConfig = {
   name?: string
   version?: string
   instructions?: string
@@ -29,4 +29,9 @@ export type McpConfig = {
   defaultPaginationLength?: number
   completions?: boolean
   cache?: McpCacheConfig
+}
+
+export type McpConfig = McpServerConfig & {
+  default?: string
+  servers?: Record<string, McpServerConfig & { directories: string[] }>
 }

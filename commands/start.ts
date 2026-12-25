@@ -8,9 +8,8 @@
 import type { CommandOptions } from '@adonisjs/core/types/ace'
 import type { JsonRpcRequest } from '../src/types/jsonrpc.js'
 
-import { BaseCommand } from '@adonisjs/core/ace'
+import { BaseCommand, flags } from '@adonisjs/core/ace'
 
-import McpServer from '../src/server.js'
 import StdioTransport from '../src/server/transports/stdio_transport.js'
 
 export default class MakeTool extends BaseCommand {
@@ -22,15 +21,17 @@ export default class MakeTool extends BaseCommand {
     staysAlive: true,
   }
 
-  #server: McpServer | null = null
+  @flags.string({ description: 'Named MCP server to start' })
+  declare server?: string
 
   async run() {
-    this.#server = await this.app.container.make('jrmc.mcp')
+    const manager = await this.app.container.make('jrmc.mcp.servers')
+    const server = manager.use(this.server)
     const transport = new StdioTransport()
     const pending = new Set<Promise<unknown>>()
 
     transport.on('mcp:stdio:transport:message', (message: JsonRpcRequest) => {
-      const task = this.#server!.handle(message).catch((error) => {
+      const task = server.handle(message).catch((error) => {
         this.exitCode = 1
         this.logger.error(error.message)
       })
@@ -41,7 +42,7 @@ export default class MakeTool extends BaseCommand {
     const ended = new Promise<void>((resolve) => {
       transport.once('mcp:stdio:transport:end', resolve)
     })
-    await this.#server.connect(transport)
+    await server.connect(transport)
     await ended
     await Promise.all(pending)
     transport.close()

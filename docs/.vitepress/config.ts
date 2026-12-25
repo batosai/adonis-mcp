@@ -21,6 +21,7 @@ const config = defineConfig({
   },
   buildEnd: buildAgentMarkdown,
   themeConfig: {
+    search: { provider: 'local' },
     // https://vitepress.dev/reference/default-theme-config
     // nav: [
     //   { text: 'Home', link: '/' },
@@ -47,6 +48,10 @@ const config = defineConfig({
       {
         text: 'Prompts',
         link: '/prompts'
+      },
+      {
+        text: 'Responses',
+        link: '/responses'
       },
       {
         text: 'Validation',

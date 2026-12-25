@@ -255,7 +255,25 @@ async handle({ args, response }: PromptContext<Schema>) {
 
 ## Prompt Responses
 
+See [Responses](/responses) for all methods available in each handler.
+
 Prompts support various response methods, and you must always return an array of content items:
+
+### Message roles
+
+Messages default to the `user` role. Use `.asAssistant()` to supply a prior reply and `.asUser()` to mark a user turn explicitly. The order of the array determines the order of the conversation.
+
+```ts
+async handle({ response }: PromptContext) {
+  return [
+    response.text('What is the return window?').asUser(),
+    response.text('You have 30 days from delivery.').asAssistant(),
+    response.text('Does that include sale items?'),
+  ]
+}
+```
+
+The same role methods work on images, audio and embedded resources.
 
 ### Text Content
 
@@ -306,7 +324,7 @@ return [
 
 ### Response Metadata
 
-Add metadata to any response using `withMeta()`:
+Use `withMeta()` for [content metadata](/responses#content-metadata). To include metadata in `prompts/list`, set [`meta` on the prompt class](/responses#listing-metadata).
 
 ```typescript
 return [

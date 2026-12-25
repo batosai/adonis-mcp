@@ -253,6 +253,8 @@ For full setup instructions (middleware configuration, type augmentation, and mo
 
 ## Tool Responses
 
+See [Responses](/responses) for all methods available in each handler.
+
 The context includes a `response` instance to format your responses. The following methods are available:
 
 ### Text Response
@@ -299,6 +301,14 @@ Return a link to another resource:
 
 ```typescript
 return response.resourceLink('file:///path/to/resource.txt')
+```
+
+### Embedded Resource
+
+To include the resource contents in the tool result, use the URI of a resource registered on the same server. The server calls its handler before sending the result.
+
+```typescript
+return response.embeddedResource('docs://getting-started')
 ```
 
 ### Error Response
@@ -348,7 +358,7 @@ return [
 
 ### Response Metadata
 
-Add metadata to any response using `withMeta()`:
+Use `withMeta()` for [content metadata](/responses#content-metadata). To include metadata in `tools/list`, set [`meta` on the tool class](/responses#listing-metadata).
 
 ```typescript
 return response.text(JSON.stringify(users)).withMeta({

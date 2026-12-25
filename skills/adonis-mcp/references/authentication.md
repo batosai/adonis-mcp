@@ -80,3 +80,7 @@ async handle({ auth, bouncer, args, response }: ToolContext<Schema>) {
 - **Always `await`** `authorize` / `allows` / `denies` / `execute` — a missing `await` produces an unhandled rejection instead of a JSON-RPC error response.
 - The full Bouncer API is preserved: `execute`, `allows`, `denies`, `authorize`, `with`, `deny`.
 - With the `declare module` augmentation, ability names and policy method arguments are fully type-checked.
+
+## Named servers
+
+Apply authentication and role checks to each private HTTP route. Test that a shopping agent cannot access the purchasing endpoint. HTTP middleware runs only for HTTP requests. Restrict who can launch the stdio process and enforce per-record permissions in handlers when needed.

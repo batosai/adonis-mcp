@@ -109,3 +109,12 @@ Development environment only — it refuses to run in production. The command cr
 The `adonis-mcp-http` entry uses `protocolEra: 'modern'`; the `adonis-mcp-stdio` entry uses
 `protocolEra: 'legacy'`. Do not commit credentials if the Inspector persists headers in the
 catalog.
+
+## Named server isolation
+
+Use the application's registered routes to exercise discovery and selection. Check both the listing and direct calls.
+
+- Register a shared catalog directory and a purchasing-only tool. Verify both servers list the shared tool and only purchasing lists the private tool.
+- Call the private tool by name on the shopping endpoint and assert an unknown-tool error. Check that private resources and prompts are also inaccessible by URI or name, including through embedded resources.
+- Exercise the default route and the explicit route concurrently. Check that their results stay isolated.
+- Run `node ace mcp:start --server=shopping` with a stdio client and compare its catalog to the shopping endpoint. An unknown server name must fail at startup.

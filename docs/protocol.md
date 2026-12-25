@@ -46,6 +46,36 @@ instructions, and server identity. Discovery is optional for clients but mandato
 
 The old `initialize` and `ping` methods remain available only to legacy clients.
 
+## Pagination
+
+`tools/list`, `resources/list`, `resources/templates/list` and `prompts/list` return one page at a time. The server uses the smaller of `defaultPaginationLength` and `maxPaginationLength` from [configuration](/installation#configuration-options).
+
+Start without a cursor. For example, with a page size of two and three registered tools, the first result might contain these fields:
+
+```json
+{
+  "tools": [
+    { "name": "find_product", "inputSchema": { "type": "object" } },
+    { "name": "list_categories", "inputSchema": { "type": "object" } }
+  ],
+  "nextCursor": "eyJvZmZzZXQiOjJ9"
+}
+```
+
+Pass the exact `nextCursor` value as `params.cursor` on the next request to the same server and method. Keep the [request metadata and HTTP headers](#modern-requests) for each page. This example uses a client helper that supplies the protocol envelope and returns the JSON-RPC result:
+
+```ts
+const tools = []
+let cursor: string | undefined
+do {
+  const page = await client.listTools(cursor ? { cursor } : {})
+  tools.push(...page.tools)
+  cursor = page.nextCursor
+} while (cursor)
+```
+
+Stop when the result omits `nextCursor`. Start a fresh listing when you switch servers or methods.
+
 ## Response metadata
 
 Successful modern responses include:

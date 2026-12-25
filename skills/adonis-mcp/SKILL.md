@@ -2,20 +2,20 @@
 name: adonis-mcp
 description: Build MCP servers in AdonisJS applications with the @jrmc/adonis-mcp package. Use when creating, editing, or debugging MCP tools, resources, or prompts in an AdonisJS app, when exposing AdonisJS functionality to AI assistants via the Model Context Protocol, or when setting up, securing, or testing an @jrmc/adonis-mcp server.
 metadata:
-  version: "2026.11.11.1"
+  version: "2026.12.25.2"
 ---
 
 # AdonisJS MCP (@jrmc/adonis-mcp)
 
 Build Model Context Protocol servers inside AdonisJS applications. Tools, resources, and prompts are classes auto-discovered from `app/mcp/{tools,resources,prompts}/`.
 
-**Not installed yet?** See [references/setup.md](references/setup.md) — installation, `config/mcp.ts`, route registration, CSRF exclusion, stateless middleware, legacy sessions, stdio transport.
+**Not installed yet?** See [references/setup.md](references/setup.md) — installation, `config/mcp.ts`, named servers, route registration, CSRF exclusion, stateless middleware, legacy sessions, stdio transport.
 **Auth & permissions?** See [references/authentication.md](references/authentication.md) — auth middleware, Bouncer abilities/policies, type augmentation.
 **Tests & debugging?** See [references/testing.md](references/testing.md) — Japa integration tests with `FakeTransport`, MCP Inspector.
 
 ## Critical conventions
 
-1. **File naming is mandatory for auto-discovery**: files must end with `_tool.ts`, `_resource.ts`, or `_prompt.ts` and live under `app/mcp/tools/`, `app/mcp/resources/`, or `app/mcp/prompts/` (path configurable via `directories.mcp` in `adonisrc.ts`). A misnamed file is silently ignored.
+1. **File naming is mandatory for auto-discovery**: files must end with `_tool.ts`, `_resource.ts`, or `_prompt.ts` and live under `app/mcp/tools/`, `app/mcp/resources/`, or `app/mcp/prompts/` (path configurable via `directories.mcp` in `adonisrc.ts`). For named servers, check the selected server’s `directories` in [setup](references/setup.md) before placing generated files.
 2. **Always scaffold with ace** (uses the right stub, including the VineJS variant when the app uses VineJS):
    ```bash
    node ace make:mcp-tool my_tool
@@ -123,6 +123,8 @@ export default class CodeReviewPrompt extends Prompt<Schema> {
 
 ## Responses
 
+Use a URI registered on the selected server. `resourceLink()` returns its URI and metadata. `embeddedResource()` calls the handler and includes its contents in the same response.
+
 | Method | Handlers | Use |
 |---|---|---|
 | `response.text(string)` | Tool, resource, prompt | Plain text |
@@ -132,9 +134,12 @@ export default class CodeReviewPrompt extends Prompt<Schema> {
 | `response.resourceLink(uri)` | Tool | Link to a registered resource |
 | `response.embeddedResource(uri)` | Tool, prompt | Embed a registered resource |
 | `response.error(message)` | Tool, resource | Tool error or JSON-RPC resource error |
+| `response.complete({ values, total?, hasMore? })` | Completion | Suggest prompt or resource arguments |
 
 Return an array directly for multiple tool or prompt contents. Text, image, audio, blob, resource
 link, embedded resource, and error content support `.withMeta({ ... })`; structured content does not.
+
+Class `meta` appears as `_meta` in listings. Use `.withMeta()` on media instead of a third method argument. Prompt messages default to user. Use `.asAssistant()` and `.asUser()` for dialogue turns.
 
 ## Errors
 

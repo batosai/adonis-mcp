@@ -123,3 +123,13 @@ import type { JsonRpcRequest, JsonRpcResponse } from '@jrmc/adonis-mcp/types/jso
 emitter.on('mcp:request', (request: JsonRpcRequest) => logger.info(request))
 emitter.on('mcp:response', (response: JsonRpcResponse) => logger.info(response))
 ```
+
+## Catalog and deployment
+
+Set `instructions` for discovery and initialization. Lists use the smaller of `defaultPaginationLength` (15) and `maxPaginationLength` (50). Pass each `nextCursor` as `params.cursor` on the same server and method until it disappears. Configure the HTTP path with `router.mcp(path)`.
+
+For Markdown resources, read `app.makePath('resources/mcp/getting-started.md')` as UTF-8 in the handler, set `mimeType = 'text/markdown'`, and add `{ pattern: 'resources/mcp/**/*.md', reloadServer: false }` to `metaFiles` in adonisrc.ts. Verify the file under build/ after `node ace build`.
+
+## Named servers
+
+Set `servers: { docs: { directories: ['app/mcp/docs'] }, shop: { directories: ['app/mcp/shop', 'app/mcp/shared'] } }` and `default: 'docs'` in defineConfig. Each root contains tools/, resources/ and prompts/. Share roots explicitly and avoid duplicate names or URIs within a server. Select with `router.mcp('/mcp/shop', { server: 'shop' })` or `node ace mcp:start --server=shop`. Apply middleware and CSRF exclusions per HTTP endpoint. Unknown names fail at startup. Without explicit selection or `default`, discovery uses `directories.mcp` from adonisrc.ts, falling back to `app/mcp`. It scans tools/, resources/ and prompts/ recursively. Named servers use their own configuration options.
