@@ -10,7 +10,7 @@ import type { RouteGroup } from '@adonisjs/core/http'
 import type { McpConfig } from '../src/types/config.js'
 import type { JsonRpcRequest, JsonRpcResponse } from '../src/types/jsonrpc.js'
 
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { stat } from 'node:fs/promises'
 import { fsReadAll } from '@adonisjs/core/helpers'
@@ -19,7 +19,7 @@ import { UriTemplate } from '../src/utils/uri_template.js'
 import McpServer from '../src/server.js'
 
 export class McpManager {
-  readonly catalogs = new Map<McpServer, (string | undefined)[]>()
+  readonly catalogs = new Map<McpServer, string[] | undefined>()
   #servers = new Map<string, McpServer>()
   #default: McpServer
 
@@ -40,8 +40,35 @@ export class McpManager {
       this.#default = this.use(config.default)
     } else {
       this.#default = create(config)
-      this.catalogs.set(this.#default, [undefined])
+      this.catalogs.set(this.#default, undefined)
     }
+  }
+
+  generatorDirectory(name?: string, directory?: string): string | undefined {
+    const server = this.use(name)
+    const paths = this.catalogs.get(server)
+    if (!paths) {
+      if (directory !== undefined) throw new Error('--directory requires a named MCP server')
+      return undefined
+    }
+    if (!paths.length) throw new Error('The selected MCP server has no configured directories')
+    if (directory !== undefined) {
+      const match = paths.find((path) => resolve(path) === resolve(directory))
+      if (!match) throw new Error(`Invalid MCP directory. Choose one of: ${paths.join(', ')}`)
+      return match
+    }
+    if (paths.length === 1) return paths[0]
+
+    const shared = new Set<string>()
+    for (const [other, directories] of this.catalogs) {
+      if (other === server || !directories) continue
+      for (const path of directories) {
+        shared.add(resolve(path))
+      }
+    }
+    const unique = paths.filter((path) => !shared.has(resolve(path)))
+    if (unique.length === 1) return unique[0]
+    throw new Error(`Specify --directory with one of: ${paths.join(', ')}`)
   }
 
   use(name?: string): McpServer {
@@ -83,7 +110,7 @@ export default class McpProvider {
     }
 
     for (const [server, directories] of manager.catalogs) {
-      for (const directory of directories) {
+      for (const directory of directories ?? [undefined]) {
         for (const type of ['tool', 'resource', 'prompt'] as const) {
           await this.registerMethods(type, server, directory)
         }

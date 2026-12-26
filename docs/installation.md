@@ -110,6 +110,24 @@ For stdio, run `node ace mcp:start --server=shopping`. HTTP middleware applies o
 
 When you omit the server on a route or command, the package uses `default`. An unknown server name fails at startup. Without `default`, the package uses the top-level options and scans the directory set by `directories.mcp` in `adonisrc.ts`, falling back to `app/mcp` only when that setting is omitted. It scans the `tools/`, `resources/` and `prompts/` subdirectories recursively. Set `default` to a public server when exposing an unnamed public route.
 
+### Generating files for a server
+
+Use the server key from `config/mcp.ts`. With the configuration above, these commands write to `app/mcp/shopping/tools/`, `app/mcp/docs/resources/` and `app/mcp/purchasing/prompts/` respectively.
+
+```bash
+node ace make:mcp-tool search --server=shopping
+node ace make:mcp-resource guide --server=docs
+node ace make:mcp-prompt confirm --server=purchasing
+```
+
+A server with one directory uses that directory, even if it is shared. With multiple directories, the generator selects the only directory exclusive to that server. If the choice is ambiguous, specify a configured root with `--directory`. To deliberately share a tool with both shopping and purchasing, run:
+
+```bash
+node ace make:mcp-tool list_products --server=shopping --directory=app/mcp/catalog
+```
+
+Omit `--server` to use `default`. Without either, the generators use `directories.mcp` from `adonisrc.ts` or `app/mcp`. An unknown server, an empty directory list or a directory outside the selected server's configuration stops generation.
+
 ## Registering the MCP Route
 
 To expose your MCP server via HTTP, register the MCP route in your `start/routes.ts` file:

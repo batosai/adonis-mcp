@@ -2,7 +2,7 @@
 name: adonis-mcp
 description: Build MCP servers in AdonisJS applications with the @jrmc/adonis-mcp package. Use when creating, editing, or debugging MCP tools, resources, or prompts in an AdonisJS app, when exposing AdonisJS functionality to AI assistants via the Model Context Protocol, or when setting up, securing, or testing an @jrmc/adonis-mcp server.
 metadata:
-  version: "2026.12.25.2"
+  version: "2026.12.26.1"
 ---
 
 # AdonisJS MCP (@jrmc/adonis-mcp)
@@ -18,10 +18,11 @@ Build Model Context Protocol servers inside AdonisJS applications. Tools, resour
 1. **File naming is mandatory for auto-discovery**: files must end with `_tool.ts`, `_resource.ts`, or `_prompt.ts` and live under `app/mcp/tools/`, `app/mcp/resources/`, or `app/mcp/prompts/` (path configurable via `directories.mcp` in `adonisrc.ts`). For named servers, check the selected server’s `directories` in [setup](references/setup.md) before placing generated files.
 2. **Always scaffold with ace** (uses the right stub, including the VineJS variant when the app uses VineJS):
    ```bash
-   node ace make:mcp-tool my_tool
-   node ace make:mcp-resource my_resource
-   node ace make:mcp-prompt my_prompt
+   node ace make:mcp-tool my_tool --server=shop
+   node ace make:mcp-resource my_resource --server=shop
+   node ace make:mcp-prompt my_prompt --server=shop
    ```
+   Omit `--server` for the default or legacy server.
 3. **Schemas are JSON Schema** and must be returned `as Schema` from `schema()`. Zod (`z.toJSONSchema(zodSchema, { io: "input" })`) or VineJS ≥ v4 (`vine.create(vineSchema).toJSONSchema()`) can generate them.
 4. **Return multiple contents as an array**. There is no `response.send()` method: `return [response.text('First'), response.text('Second')]`.
 5. **Always `await` bouncer calls** — forgetting `await` turns an authorization error into an unhandled rejection instead of a JSON-RPC error.

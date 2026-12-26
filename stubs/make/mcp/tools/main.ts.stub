@@ -3,7 +3,7 @@
 {{#var resourceFileName = string(className).snakeCase().ext('.ts').toString()}}
 {{{
   exports({
-    to: app.makePath(app.rcFile.directories['mcp'] || 'app/mcp/', `tools/`, resourceFileName)
+    to: app.makePath(directory, `tools/`, resourceFileName)
   })
 }}}
 import type { ToolContext } from '@jrmc/adonis-mcp/types/context'

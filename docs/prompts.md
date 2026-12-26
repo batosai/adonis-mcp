@@ -4,6 +4,8 @@ Prompts are reusable templates that help structure AI interactions. They allow y
 
 ## Creating Prompts
 
+For a [named server](/installation#generating-files-for-a-server), use `node ace make:mcp-prompt example --server=shopping`.
+
 To create a new prompt, use the Ace command:
 
 ```bash

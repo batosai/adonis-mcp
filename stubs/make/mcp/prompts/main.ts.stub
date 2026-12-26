@@ -3,7 +3,7 @@
 {{#var resourceFileName = string(className).snakeCase().ext('.ts').toString()}}
 {{{
   exports({
-    to: app.makePath(app.rcFile.directories['mcp'] || 'app/mcp/', `prompts/`, resourceFileName)
+    to: app.makePath(directory, `prompts/`, resourceFileName)
   })
 }}}
 import type { PromptContext } from '@jrmc/adonis-mcp/types/context'

@@ -133,3 +133,5 @@ For Markdown resources, read `app.makePath('resources/mcp/getting-started.md')` 
 ## Named servers
 
 Set `servers: { docs: { directories: ['app/mcp/docs'] }, shop: { directories: ['app/mcp/shop', 'app/mcp/shared'] } }` and `default: 'docs'` in defineConfig. Each root contains tools/, resources/ and prompts/. Share roots explicitly and avoid duplicate names or URIs within a server. Select with `router.mcp('/mcp/shop', { server: 'shop' })` or `node ace mcp:start --server=shop`. Apply middleware and CSRF exclusions per HTTP endpoint. Unknown names fail at startup. Without explicit selection or `default`, discovery uses `directories.mcp` from adonisrc.ts, falling back to `app/mcp`. It scans tools/, resources/ and prompts/ recursively. Named servers use their own configuration options.
+
+All three make commands accept `--server=shop`. They use the single configured root or the only unshared root among multiple directories. Use `--directory=app/mcp/shared` to target a declared shared directory or resolve ambiguity. Without a server flag, selection follows the configured default and then legacy discovery.

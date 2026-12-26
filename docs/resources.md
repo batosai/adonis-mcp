@@ -4,6 +4,8 @@ Resources represent data or content that AI models can access from your applicat
 
 ## Creating Resources
 
+For a [named server](/installation#generating-files-for-a-server), use `node ace make:mcp-resource example --server=shopping`.
+
 To create a new resource, use the Ace command:
 
 ```bash

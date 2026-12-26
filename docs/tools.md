@@ -4,6 +4,8 @@ Tools are functions that AI models can call to perform actions in your applicati
 
 ## Creating Tools
 
+For a [named server](/installation#generating-files-for-a-server), use `node ace make:mcp-tool example --server=shopping`.
+
 To create a new tool, use the Ace command:
 
 ```bash
