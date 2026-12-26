@@ -110,8 +110,14 @@ test.group('ListResourceTemplates Method', () => {
     const request = createListResourceTemplatesRequest()
     const context = createTestContext(request, {
       resources: {
-        'file:///test-resource-1.txt': { path: resource1Path, json: { uri: 'file:///test-resource-1.txt', name: 'test-resource-1' } }, // Regular resource (no template)
-        'file:///test-resource-2.bin': { path: resource2Path, json: { uri: 'file:///test-resource-2.bin', name: 'test-resource-2' } }, // Regular resource (no template)
+        'file:///test-resource-1.txt': {
+          path: resource1Path,
+          json: { uri: 'file:///test-resource-1.txt', name: 'test-resource-1' },
+        }, // Regular resource (no template)
+        'file:///test-resource-2.bin': {
+          path: resource2Path,
+          json: { uri: 'file:///test-resource-2.bin', name: 'test-resource-2' },
+        }, // Regular resource (no template)
       },
       resourceTemplates: {
         'file:///users/{id}': { path: template1Path, json: template1Json }, // Template
@@ -148,12 +154,18 @@ test.group('ListResourceTemplates Method', () => {
       } else if (i % 3 === 1) {
         resourceTemplates[`file:///api{?page${i},limit${i}}`] = {
           path: template2Path,
-          json: { name: `test-resource-template-${i}`, uriTemplate: `file:///api{?page${i},limit${i}}` },
+          json: {
+            name: `test-resource-template-${i}`,
+            uriTemplate: `file:///api{?page${i},limit${i}}`,
+          },
         }
       } else {
         resourceTemplates[`file:///users/{userId${i}}/posts/{postId${i}}`] = {
           path: template3Path,
-          json: { name: `test-resource-template-${i}`, uriTemplate: `file:///users/{userId${i}}/posts/{postId${i}}` },
+          json: {
+            name: `test-resource-template-${i}`,
+            uriTemplate: `file:///users/{userId${i}}/posts/{postId${i}}`,
+          },
         }
       }
     }
