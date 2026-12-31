@@ -45,6 +45,11 @@ export default class HttpTransport implements Transport {
     validateModernHttpHeaders(request, mcpContext, (name) => this.#ctx.request.header(name))
   }
 
+  // Streamable HTTP requires an empty 202 response to a notification.
+  acknowledge() {
+    this.#ctx.response.status(202)
+  }
+
   send(message: JsonRpcResponse, options?: TransportSendOptions) {
     if (options?.status) {
       this.#ctx.response.status(options.status)

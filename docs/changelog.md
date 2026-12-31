@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.1
+
+> Released at *2026-12-31*
+
+### Fixed
+
+- Answer HTTP notifications with `202 Accepted` and no body, as Streamable HTTP requires. Clients such as Codex dropped the server on the previous empty `200`.
+
+## 2.1.0
+
+> Released at *2026-12-26*
+
+### Added
+
+- Run several MCP servers in one application. Define them under `servers` in `config/mcp.ts`, each with its own options and directories, and choose the fallback with `default` ([#10](https://github.com/batosai/adonis-mcp/issues/10))
+- Select a named server on an HTTP route with `router.mcp(path, { server })`, or over stdio with `mcp:start --server`
+- Generate files for a named server with the `--server` and `--directory` flags of `make:mcp-tool`, `make:mcp-resource` and `make:mcp-prompt`
+
+### Documentation
+
+- Document multiple servers, responses, pagination and prompt message roles, and update the agent skill
+
 ## 2.0.2
 
 > Released at *2026-12-02*

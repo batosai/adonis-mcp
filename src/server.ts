@@ -206,6 +206,7 @@ export default class Server {
 
     // Notifications do not receive responses.
     if (jsonRequest.id === undefined) {
+      activeTransport.acknowledge?.()
       return null
     }
 

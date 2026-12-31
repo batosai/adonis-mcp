@@ -17,5 +17,7 @@ export interface Transport {
   bindBouncer?(mcpContext: McpContext): Promise<void>
   bindAuth?(mcpContext: McpContext): void
   validateRequest?(request: JsonRpcRequest, mcpContext: McpContext): void
+  /** Called for a notification, which receives no JSON-RPC response. */
+  acknowledge?(): void
   send(message: JsonRpcResponse, options?: TransportSendOptions): void
 }

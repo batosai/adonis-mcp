@@ -63,6 +63,18 @@ test.group('HttpTransport', () => {
     assert.equal((state.body as any).result.cacheScope, 'private')
   })
 
+  test('should accept a notification with HTTP 202 and no body', async ({ assert }) => {
+    const { ctx, state } = createHttpContext({ 'MCP-Session-Id': 'session' })
+
+    await new Server({}).handle(
+      { jsonrpc: '2.0', method: 'notifications/initialized' } as any,
+      new HttpTransport(ctx)
+    )
+
+    assert.equal(state.status, 202)
+    assert.notProperty(state, 'body')
+  })
+
   test('should return HTTP 400 for a header mismatch', async ({ assert }) => {
     const request = modernRequest()
     const { ctx, state } = createHttpContext({
